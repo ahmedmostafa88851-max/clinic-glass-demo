@@ -90,7 +90,7 @@
       transition: transform 0.18s ease-out;
     }
     .gold-tag { font-size: 12px; color: var(--gold); font-weight: 800; }
-    .eta { font-size: 28px; font-weight: 900; margin: 6px 0 4px; }
+    .eta { font-size: 28px; font-weight: 900; margin: 6px 0 4px; transition: color 0.25s ease; }
 
     .stages {
       display: grid;
@@ -107,8 +107,8 @@
       flex-direction: column;
       align-items: center;
       gap: 7px;
-      opacity: 0.58;
-      transition: 0.25s ease;
+      opacity: 0.55;
+      transition: 0.28s ease;
     }
     .emo-orb {
       width: 46px;
@@ -120,6 +120,7 @@
       background: linear-gradient(160deg, rgba(255,255,255,0.16), rgba(0,0,0,0.35));
       border: 1px solid rgba(255,255,255,0.2);
       box-shadow: 0 8px 18px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.35);
+      transition: 0.28s ease;
     }
     .stage span {
       font-size: 10.5px;
@@ -128,32 +129,87 @@
       line-height: 1.25;
     }
     .stage.done {
-      opacity: 0.92;
+      opacity: 0.9;
       border-color: rgba(56, 189, 248, 0.35);
       background: rgba(56, 189, 248, 0.1);
     }
     .stage.done .emo-orb {
       border-color: rgba(56, 189, 248, 0.5);
-      box-shadow: 0 8px 18px rgba(56, 189, 248, 0.22);
+      box-shadow: 0 8px 18px rgba(56, 189, 248, 0.2);
     }
     .stage.done span { color: #bae6fd; }
+
+    /* ستايل عام للمرحلة النشطة */
     .stage.active {
       opacity: 1;
-      transform: translateY(-5px) translateZ(18px);
-      border-color: var(--gold);
-      background: linear-gradient(160deg, rgba(245, 185, 66, 0.24), rgba(56, 189, 248, 0.14));
-      box-shadow: 0 14px 26px rgba(0, 0, 0, 0.4);
-    }
-    .stage.active .emo-orb {
-      border-color: var(--gold);
-      background: radial-gradient(circle at 30% 25%, rgba(255,255,255,0.38), rgba(245,185,66,0.22));
-      animation: orbPulse 1.6s ease-in-out infinite;
+      transform: translateY(-6px) translateZ(18px);
     }
     .stage.active span { color: #fff; }
 
-    @keyframes orbPulse {
+    /* 0: خليك في البيت — أزرق سماوي هادئ */
+    .stage.active[data-step="0"] {
+      border-color: #38bdf8;
+      background: linear-gradient(160deg, rgba(56, 189, 248, 0.26), rgba(14, 165, 233, 0.1));
+      box-shadow: 0 14px 26px rgba(56, 189, 248, 0.25);
+    }
+    .stage.active[data-step="0"] .emo-orb {
+      border-color: #7dd3fc;
+      background: radial-gradient(circle at 30% 25%, rgba(255,255,255,0.35), rgba(56,189,248,0.28));
+      animation: floatHome 2s ease-in-out infinite;
+    }
+
+    /* 1: استعد — ذهبي/كهرماني بتنبيه أوضح */
+    .stage.active[data-step="1"] {
+      border-color: #f59e0b;
+      background: linear-gradient(160deg, rgba(245, 158, 11, 0.32), rgba(245, 185, 66, 0.14));
+      box-shadow: 0 14px 28px rgba(245, 158, 11, 0.32);
+    }
+    .stage.active[data-step="1"] .emo-orb {
+      border-color: #fcd34d;
+      background: radial-gradient(circle at 30% 25%, rgba(255,255,255,0.45), rgba(245,158,11,0.38));
+      animation: alertReady 1.15s ease-in-out infinite;
+    }
+
+    /* 2: توجّه الآن — فيروزي/سماوي بحركة مشي */
+    .stage.active[data-step="2"] {
+      border-color: #06b6d4;
+      background: linear-gradient(160deg, rgba(6, 182, 212, 0.3), rgba(56, 189, 248, 0.14));
+      box-shadow: 0 14px 28px rgba(6, 182, 212, 0.3);
+    }
+    .stage.active[data-step="2"] .emo-orb {
+      border-color: #67e8f9;
+      background: radial-gradient(circle at 30% 25%, rgba(255,255,255,0.4), rgba(6,182,212,0.35));
+      animation: walkGo 1.2s ease-in-out infinite;
+    }
+
+    /* 3: العيادة — أخضر جاهزية */
+    .stage.active[data-step="3"] {
+      border-color: #22c55e;
+      background: linear-gradient(160deg, rgba(34, 197, 94, 0.32), rgba(16, 185, 129, 0.15));
+      box-shadow: 0 14px 28px rgba(34, 197, 94, 0.32);
+    }
+    .stage.active[data-step="3"] .emo-orb {
+      border-color: #86efac;
+      background: radial-gradient(circle at 30% 25%, rgba(255,255,255,0.42), rgba(34,197,94,0.35));
+      animation: arrivePulse 1.3s ease-in-out infinite;
+    }
+
+    @keyframes floatHome {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-4px) scale(1.06); }
+    }
+    @keyframes alertReady {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      25% { transform: scale(1.12) rotate(-5deg); }
+      75% { transform: scale(1.12) rotate(5deg); }
+    }
+    @keyframes walkGo {
+      0%, 100% { transform: translateX(0) scale(1.05); }
+      50% { transform: translateX(-4px) scale(1.1); }
+    }
+    @keyframes arrivePulse {
       0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.08); }
+      50% { transform: scale(1.12); }
     }
 
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
@@ -325,6 +381,7 @@
     };
 
     const labels = ["خليك في البيت", "استعد", "توجّه الآن", "العيادة"];
+    const etaColors = ["#7dd3fc", "#fcd34d", "#67e8f9", "#86efac"];
 
     function getStageIndex(diff) {
       if (diff <= 0) return 3;
@@ -341,9 +398,11 @@
       const diff = Math.max(0, state.booked - state.current);
       const stageIdx = getStageIndex(diff);
 
+      const etaEl = document.getElementById("etaText");
       document.getElementById("curNum").textContent = state.current;
       document.getElementById("myNum").textContent = state.booked;
-      document.getElementById("etaText").textContent = labels[stageIdx];
+      etaEl.textContent = labels[stageIdx];
+      etaEl.style.color = etaColors[stageIdx];
       document.getElementById("hintText").textContent =
         diff === 0 ? "دورك وصل — توجّه للعيادة الآن" : `متبقي ${diff} حالات قبل دورك`;
 
