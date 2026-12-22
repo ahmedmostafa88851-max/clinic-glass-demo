@@ -1,1 +1,258 @@
 
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>عرض تجريبي — بوابة عيادة ذكية</title>
+  <style>
+    :root {
+      --bg: #070d19;
+      --glass: rgba(255, 255, 255, 0.08);
+      --glass-border: rgba(255, 255, 255, 0.18);
+      --text: #f4f7fb;
+      --muted: #a6b4c8;
+      --accent: #38bdf8;
+      --gold: #f5b942;
+      --ok: #22c55e;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.28), transparent 42%),
+        radial-gradient(circle at 85% 22%, rgba(245, 185, 66, 0.22), transparent 45%),
+        radial-gradient(circle at 50% 95%, rgba(34, 197, 94, 0.16), transparent 48%),
+        var(--bg);
+      padding: 20px 14px 48px;
+      display: flex;
+      justify-content: center;
+    }
+    .app { width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 14px; }
+    .glass {
+      background: var(--glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
+    .hero {
+      padding: 18px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      transform: perspective(900px) rotateX(2deg);
+      cursor: pointer;
+      user-select: none;
+    }
+    .avatar-3d {
+      width: 64px; height: 64px; border-radius: 20px; flex-shrink: 0;
+      background: linear-gradient(145deg, #38bdf8, #0284c7);
+      display: grid; place-items: center; font-size: 28px;
+      box-shadow: 0 12px 24px rgba(2, 132, 199, 0.45), inset 0 2px 4px rgba(255, 255, 255, 0.5);
+    }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 11px; padding: 4px 10px; border-radius: 999px;
+      background: rgba(34, 197, 94, 0.16); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.35);
+    }
+    h1 { margin: 5px 0 3px; font-size: 18px; }
+    .sub { color: var(--muted); font-size: 12.5px; }
+
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .tab {
+      border: 1px solid var(--glass-border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--muted);
+      padding: 11px 8px;
+      border-radius: 16px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+    .tab.active {
+      color: #06101c;
+      background: linear-gradient(135deg, #7dd3fc, #f5b942);
+      border-color: transparent;
+      box-shadow: 0 10px 22px rgba(56, 189, 248, 0.28);
+    }
+
+    .signal { padding: 20px 18px; text-align: center; }
+    .signal-label { font-size: 12px; color: var(--gold); font-weight: 700; }
+    .eta { font-size: 30px; font-weight: 800; margin: 6px 0; }
+    .progress-wrap {
+      width: 100%; height: 9px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08); overflow: hidden; margin-top: 12px;
+    }
+    .progress-bar {
+      height: 100%; width: 65%; border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), var(--ok));
+      transition: width 0.35s ease;
+    }
+    .queue-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+    .mini {
+      padding: 12px; border-radius: 18px;
+      background: rgba(0, 0, 0, 0.24); border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .mini span { display: block; font-size: 11.5px; color: var(--muted); }
+    .mini strong { font-size: 22px; color: var(--accent); }
+
+    .waves { padding: 16px; display: none; flex-direction: column; gap: 10px; }
+    .waves.show { display: flex; }
+    .waves-title { font-size: 13px; font-weight: 700; color: var(--gold); margin-bottom: 2px; }
+    .wave-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 14px; border-radius: 15px;
+      background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 13px;
+    }
+    .pill {
+      padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
+      background: rgba(56, 189, 248, 0.18); color: #bae6fd;
+    }
+
+    .admin { display: none; padding: 14px; gap: 8px; flex-direction: column; }
+    .admin.show { display: flex; }
+    .admin-row { display: flex; gap: 8px; }
+    .btn {
+      flex: 1; padding: 11px; border-radius: 14px; border: 0; font-weight: 700; cursor: pointer;
+      background: var(--accent); color: #05111d;
+    }
+    .demo-note { text-align: center; font-size: 11.5px; color: var(--muted); line-height: 1.6; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <section class="glass hero" id="doctorCard">
+      <div class="avatar-3d">🩺</div>
+      <div>
+        <span class="badge">● متاح للمعاينة التجريبية</span>
+        <h1>د. [اسم الطبيب — نموذج عرض]</h1>
+        <div class="sub" id="branchInfo">العيادة • تحديث لحظي مباشر بدون تحميل تطبيق</div>
+      </div>
+    </section>
+
+    <div class="tabs">
+      <button class="tab active" data-mode="clinic">العيادة</button>
+      <button class="tab" data-mode="sur">العمليات</button>
+    </div>
+
+    <section class="glass signal" id="queueCard">
+      <div class="signal-label">إشارة النزول الذكية</div>
+      <div class="eta" id="etaText">انزل بعد 45 دقيقة</div>
+      <div class="sub" id="hintText">الحركة محسوبة لتقليل التكدس داخل الاستقبال</div>
+      <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+      <div class="queue-grid">
+        <div class="mini"><span>الدور الحالي</span><strong id="currentNum">24</strong></div>
+        <div class="mini"><span>دورك التقريبي</span><strong id="targetNum">31</strong></div>
+      </div>
+    </section>
+
+    <section class="glass waves" id="wavesCard">
+      <div class="waves-title">متابعة العمليات بالموجات (للمرافقين)</div>
+      <div class="wave-item"><span>موجة التحضير</span><span class="pill" id="prepVal">حالة #04</span></div>
+      <div class="wave-item"><span>داخل الإجراء</span><span class="pill" id="opVal">حالة #03</span></div>
+      <div class="wave-item"><span>الإفاقة والمتابعة</span><span class="pill" id="recVal">حالة #02</span></div>
+    </section>
+
+    <section class="glass admin" id="adminPanel">
+      <div class="sub">لوحة تحكم تجريبية (مخفية بـ 5 نقرات على الكارت)</div>
+      <div class="admin-row">
+        <button class="btn" id="nextBtn">+ تقدم الدور</button>
+        <button class="btn" id="resetBtn" style="background:#f5b942;">إعادة ضبط</button>
+      </div>
+    </section>
+
+    <div class="demo-note">
+      واجهة عرض مستقلة (White-Label) • اضغط على كارت الطبيب 5 مرات لفتح لوحة التحكم
+    </div>
+  </div>
+
+  <script>
+    const state = {
+      clinic: { current: 24, target: 31 },
+      sur: { prep: 4, op: 3, rec: 2 }
+    };
+    let mode = "clinic", taps = 0;
+
+    const etaText = document.getElementById("etaText");
+    const hintText = document.getElementById("hintText");
+    const currentNum = document.getElementById("currentNum");
+    const targetNum = document.getElementById("targetNum");
+    const progressBar = document.getElementById("progressBar");
+    const wavesCard = document.getElementById("wavesCard");
+    const queueCard = document.getElementById("queueCard");
+    const adminPanel = document.getElementById("adminPanel");
+    const prepVal = document.getElementById("prepVal");
+    const opVal = document.getElementById("opVal");
+    const recVal = document.getElementById("recVal");
+
+    function render() {
+      const isSur = mode === "sur";
+      wavesCard.classList.toggle("show", isSur);
+      queueCard.style.display = isSur ? "none" : "block";
+
+      if (!isSur) {
+        const { current, target } = state.clinic;
+        const diff = Math.max(0, target - current);
+        currentNum.textContent = current;
+        targetNum.textContent = target;
+        if (diff === 0) {
+          etaText.textContent = "دورك الآن — توجّه للعيادة";
+          hintText.textContent = "جاهز للكشف الفوري";
+          progressBar.style.width = "100%";
+        } else {
+          etaText.textContent = `انزل بعد ${diff * 6} دقيقة`;
+          hintText.textContent = `متبقي ${diff} حالات تقريباً قبل دورك`;
+          progressBar.style.width = `${Math.max(15, 100 - diff * 12)}%`;
+        }
+      } else {
+        prepVal.textContent = `حالة #${String(state.sur.prep).padStart(2, "0")}`;
+        opVal.textContent = `حالة #${String(state.sur.op).padStart(2, "0")}`;
+        recVal.textContent = `حالة #${String(state.sur.rec).padStart(2, "0")}`;
+      }
+    }
+
+    document.querySelectorAll(".tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        mode = btn.dataset.mode;
+        render();
+      });
+    });
+
+    document.getElementById("doctorCard").addEventListener("click", () => {
+      taps += 1;
+      if (taps >= 5) {
+        adminPanel.classList.toggle("show");
+        taps = 0;
+      }
+    });
+
+    document.getElementById("nextBtn").addEventListener("click", () => {
+      if (mode === "clinic") {
+        state.clinic.current += 1;
+      } else {
+        state.sur.rec = state.sur.op;
+        state.sur.op = state.sur.prep;
+        state.sur.prep += 1;
+      }
+      render();
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      state.clinic.current = 24;
+      state.clinic.target = 31;
+      state.sur = { prep: 4, op: 3, rec: 2 };
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
