@@ -1,18 +1,18 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>عرض تجريبي — بوابة عيادة ذكية</title>
+  <title>بوابة عيادة 3D — حجز ومتابعة الدور</title>
   <style>
     :root {
-      --bg: #070d19;
+      --bg: #060b16;
       --glass: rgba(255, 255, 255, 0.08);
-      --glass-border: rgba(255, 255, 255, 0.18);
-      --text: #f4f7fb;
-      --muted: #a6b4c8;
-      --accent: #38bdf8;
+      --glass-strong: rgba(255, 255, 255, 0.13);
+      --border: rgba(255, 255, 255, 0.2);
+      --text: #f5f8fc;
+      --muted: #a9b8cf;
+      --cyan: #38bdf8;
       --gold: #f5b942;
       --ok: #22c55e;
     }
@@ -22,54 +22,67 @@
       min-height: 100vh;
       color: var(--text);
       background:
-        radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.28), transparent 42%),
-        radial-gradient(circle at 85% 22%, rgba(245, 185, 66, 0.22), transparent 45%),
-        radial-gradient(circle at 50% 95%, rgba(34, 197, 94, 0.16), transparent 48%),
+        radial-gradient(circle at 12% 14%, rgba(56, 189, 248, 0.30), transparent 40%),
+        radial-gradient(circle at 88% 20%, rgba(245, 185, 66, 0.24), transparent 42%),
+        radial-gradient(circle at 50% 96%, rgba(34, 197, 94, 0.18), transparent 46%),
         var(--bg);
-      padding: 20px 14px 48px;
+      padding: 20px 14px 52px;
       display: flex;
       justify-content: center;
+      overflow-x: hidden;
     }
     .app { width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 14px; }
+
     .glass {
       background: var(--glass);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border: 1px solid var(--glass-border);
-      border-radius: 24px;
-      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.25);
     }
+
     .hero {
       padding: 18px;
       display: flex;
       align-items: center;
       gap: 14px;
-      transform: perspective(900px) rotateX(2deg);
       cursor: pointer;
       user-select: none;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: -40% auto auto -20%;
+      width: 140px; height: 140px;
+      background: radial-gradient(circle, rgba(255,255,255,0.22), transparent 70%);
+      pointer-events: none;
     }
     .avatar-3d {
-      width: 64px; height: 64px; border-radius: 20px; flex-shrink: 0;
-      background: linear-gradient(145deg, #38bdf8, #0284c7);
-      display: grid; place-items: center; font-size: 28px;
-      box-shadow: 0 12px 24px rgba(2, 132, 199, 0.45), inset 0 2px 4px rgba(255, 255, 255, 0.5);
+      width: 66px; height: 66px; border-radius: 22px; flex-shrink: 0;
+      background: linear-gradient(145deg, #7dd3fc, #0284c7 55%, #0f172a);
+      display: grid; place-items: center; font-size: 30px;
+      box-shadow: 0 14px 28px rgba(2, 132, 199, 0.5), inset 0 2px 5px rgba(255,255,255,0.55);
+      transform: translateZ(18px);
     }
     .badge {
       display: inline-flex; align-items: center; gap: 6px;
       font-size: 11px; padding: 4px 10px; border-radius: 999px;
       background: rgba(34, 197, 94, 0.16); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.35);
     }
-    h1 { margin: 5px 0 3px; font-size: 18px; }
+    h1 { margin: 5px 0 2px; font-size: 18px; }
     .sub { color: var(--muted); font-size: 12.5px; }
 
-    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .tab {
-      border: 1px solid var(--glass-border);
-      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.04);
       color: var(--muted);
-      padding: 11px 8px;
-      border-radius: 16px;
-      font-size: 13px;
+      padding: 11px 6px;
+      border-radius: 17px;
+      font-size: 12.5px;
       font-weight: 700;
       cursor: pointer;
       transition: 0.2s ease;
@@ -78,51 +91,97 @@
       color: #06101c;
       background: linear-gradient(135deg, #7dd3fc, #f5b942);
       border-color: transparent;
-      box-shadow: 0 10px 22px rgba(56, 189, 248, 0.28);
+      box-shadow: 0 12px 24px rgba(56, 189, 248, 0.28);
     }
 
-    .signal { padding: 20px 18px; text-align: center; }
-    .signal-label { font-size: 12px; color: var(--gold); font-weight: 700; }
-    .eta { font-size: 30px; font-weight: 800; margin: 6px 0; }
-    .progress-wrap {
-      width: 100%; height: 9px; border-radius: 999px;
-      background: rgba(255, 255, 255, 0.08); overflow: hidden; margin-top: 12px;
+    .tilt-stage { perspective: 1000px; }
+    .queue-3d {
+      padding: 20px 18px;
+      text-align: center;
+      transform-style: preserve-3d;
+      transition: transform 0.16s ease-out;
+      position: relative;
     }
-    .progress-bar {
-      height: 100%; width: 65%; border-radius: 999px;
-      background: linear-gradient(90deg, var(--accent), var(--ok));
+    .gold-tag { font-size: 12px; color: var(--gold); font-weight: 800; letter-spacing: 0.2px; }
+    .eta { font-size: 30px; font-weight: 900; margin: 6px 0; text-shadow: 0 8px 24px rgba(56,189,248,0.35); }
+    .bar-wrap {
+      height: 10px; border-radius: 999px; margin-top: 12px; overflow: hidden;
+      background: rgba(255,255,255,0.09);
+    }
+    .bar {
+      height: 100%; width: 68%; border-radius: 999px;
+      background: linear-gradient(90deg, var(--cyan), var(--ok));
       transition: width 0.35s ease;
     }
-    .queue-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
-    .mini {
-      padding: 12px; border-radius: 18px;
-      background: rgba(0, 0, 0, 0.24); border: 1px solid rgba(255, 255, 255, 0.1);
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+    .cell-3d {
+      padding: 13px; border-radius: 19px;
+      background: linear-gradient(160deg, rgba(255,255,255,0.11), rgba(0,0,0,0.28));
+      border: 1px solid rgba(255,255,255,0.14);
+      transform: translateZ(22px);
     }
-    .mini span { display: block; font-size: 11.5px; color: var(--muted); }
-    .mini strong { font-size: 22px; color: var(--accent); }
+    .cell-3d span { display: block; font-size: 11.5px; color: var(--muted); }
+    .cell-3d strong { font-size: 23px; color: var(--cyan); }
 
-    .waves { padding: 16px; display: none; flex-direction: column; gap: 10px; }
-    .waves.show { display: flex; }
-    .waves-title { font-size: 13px; font-weight: 700; color: var(--gold); margin-bottom: 2px; }
+    .panel { display: none; padding: 18px; flex-direction: column; gap: 12px; }
+    .panel.show { display: flex; }
+
+    .days { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .chip {
+      padding: 10px 6px; border-radius: 15px; text-align: center; cursor: pointer;
+      background: rgba(255,255,255,0.05); border: 1px solid var(--border);
+      font-size: 12px; font-weight: 700; color: var(--muted);
+    }
+    .chip.active {
+      background: rgba(56,189,248,0.22); border-color: var(--cyan); color: #fff;
+    }
+    .slots { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .slot {
+      padding: 10px; border-radius: 14px; text-align: center; cursor: pointer;
+      background: rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.12);
+      font-size: 12.5px; font-weight: 600;
+    }
+    .slot.active {
+      background: linear-gradient(135deg, rgba(245,185,66,0.3), rgba(56,189,248,0.25));
+      border-color: var(--gold); color: #fff;
+    }
+    .field {
+      width: 100%; padding: 12px 14px; border-radius: 15px;
+      border: 1px solid var(--border); background: rgba(0,0,0,0.28);
+      color: var(--text); font-size: 13.5px; outline: none;
+    }
+    .primary-btn {
+      width: 100%; padding: 13px; border: 0; border-radius: 16px; cursor: pointer;
+      font-weight: 800; font-size: 14px; color: #05101b;
+      background: linear-gradient(135deg, #7dd3fc, #f5b942);
+      box-shadow: 0 12px 26px rgba(245, 185, 66, 0.25);
+    }
+    .ticket {
+      display: none; padding: 14px; border-radius: 18px;
+      background: rgba(34, 197, 94, 0.14); border: 1px solid rgba(34, 197, 94, 0.38);
+      font-size: 13px; line-height: 1.7;
+    }
+    .ticket.show { display: block; }
+
     .wave-item {
       display: flex; justify-content: space-between; align-items: center;
-      padding: 12px 14px; border-radius: 15px;
-      background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 12px 14px; border-radius: 16px;
+      background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12);
       font-size: 13px;
     }
     .pill {
       padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
-      background: rgba(56, 189, 248, 0.18); color: #bae6fd;
+      background: rgba(56,189,248,0.2); color: #bae6fd;
     }
 
     .admin { display: none; padding: 14px; gap: 8px; flex-direction: column; }
     .admin.show { display: flex; }
     .admin-row { display: flex; gap: 8px; }
-    .btn {
-      flex: 1; padding: 11px; border-radius: 14px; border: 0; font-weight: 700; cursor: pointer;
-      background: var(--accent); color: #05111d;
+    .mini-btn {
+      flex: 1; padding: 10px; border-radius: 13px; border: 0; font-weight: 700; cursor: pointer;
+      background: var(--cyan); color: #05111d;
     }
-    .demo-note { text-align: center; font-size: 11.5px; color: var(--muted); line-height: 1.6; }
+    .note { text-align: center; font-size: 11.5px; color: var(--muted); }
   </style>
 </head>
 <body>
@@ -130,125 +189,174 @@
     <section class="glass hero" id="doctorCard">
       <div class="avatar-3d">🩺</div>
       <div>
-        <span class="badge">● متاح للمعاينة التجريبية</span>
-        <h1>د. [اسم الطبيب — نموذج عرض]</h1>
-        <div class="sub" id="branchInfo">العيادة • تحديث لحظي مباشر بدون تحميل تطبيق</div>
+        <span class="badge">● بوابة عيادة مستقلة • 3D Glass</span>
+        <h1>د. [اسم الطبيب — عرض تجريبي]</h1>
+        <div class="sub">حجز موعد + متابعة دور لحظية + موجات عمليات</div>
       </div>
     </section>
 
     <div class="tabs">
-      <button class="tab active" data-mode="clinic">العيادة</button>
-      <button class="tab" data-mode="sur">العمليات</button>
+      <button class="tab active" data-tab="queue">الدور 3D</button>
+      <button class="tab" data-tab="book">حجز موعد</button>
+      <button class="tab" data-tab="sur">العمليات</button>
     </div>
 
-    <section class="glass signal" id="queueCard">
-      <div class="signal-label">إشارة النزول الذكية</div>
-      <div class="eta" id="etaText">انزل بعد 45 دقيقة</div>
-      <div class="sub" id="hintText">الحركة محسوبة لتقليل التكدس داخل الاستقبال</div>
-      <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
-      <div class="queue-grid">
-        <div class="mini"><span>الدور الحالي</span><strong id="currentNum">24</strong></div>
-        <div class="mini"><span>دورك التقريبي</span><strong id="targetNum">31</strong></div>
+    <div class="tilt-stage" id="queueStage">
+      <section class="glass queue-3d" id="queueCard">
+        <div class="gold-tag">إشارة النزول التفاعلية</div>
+        <div class="eta" id="etaText">انزل بعد 36 دقيقة</div>
+        <div class="sub" id="hintText">حرّك الكارت بإصبعك لتجربة العمق • متبقي 6 حالات</div>
+        <div class="bar-wrap"><div class="bar" id="bar"></div></div>
+        <div class="grid-2">
+          <div class="cell-3d"><span>الدور الحالي</span><strong id="curNum">24</strong></div>
+          <div class="cell-3d"><span>دورك المحجوز</span><strong id="myNum">30</strong></div>
+        </div>
+      </section>
+    </div>
+
+    <section class="glass panel" id="bookPanel">
+      <div class="gold-tag">احجز موعدك بدون تحميل تطبيق</div>
+      <div class="days" id="daysBox">
+        <div class="chip active" data-day="السبت">السبت</div>
+        <div class="chip" data-day="الأحد">الأحد</div>
+        <div class="chip" data-day="الإثنين">الإثنين</div>
       </div>
+      <div class="slots" id="slotsBox">
+        <div class="slot active" data-time="05:30 م">05:30 م</div>
+        <div class="slot" data-time="06:30 م">06:30 م</div>
+        <div class="slot" data-time="08:00 م">08:00 م</div>
+        <div class="slot" data-time="09:15 م">09:15 م</div>
+      </div>
+      <input class="field" id="patientName" type="text" placeholder="اسم المريض" />
+      <input class="field" id="patientPhone" type="tel" placeholder="رقم الموبايل (واتساب)" />
+      <button class="primary-btn" id="confirmBooking">تأكيد الحجز وإصدار رقم الدور</button>
+      <div class="ticket" id="ticketBox"></div>
     </section>
 
-    <section class="glass waves" id="wavesCard">
-      <div class="waves-title">متابعة العمليات بالموجات (للمرافقين)</div>
-      <div class="wave-item"><span>موجة التحضير</span><span class="pill" id="prepVal">حالة #04</span></div>
-      <div class="wave-item"><span>داخل الإجراء</span><span class="pill" id="opVal">حالة #03</span></div>
-      <div class="wave-item"><span>الإفاقة والمتابعة</span><span class="pill" id="recVal">حالة #02</span></div>
+    <section class="glass panel" id="surPanel">
+      <div class="gold-tag">متابعة العمليات بالموجات</div>
+      <div class="wave-item"><span>موجة التحضير</span><span class="pill" id="prepTxt">حالة #04</span></div>
+      <div class="wave-item"><span>داخل الإجراء</span><span class="pill" id="opTxt">حالة #03</span></div>
+      <div class="wave-item"><span>الإفاقة والمتابعة</span><span class="pill" id="recTxt">حالة #02</span></div>
     </section>
 
     <section class="glass admin" id="adminPanel">
-      <div class="sub">لوحة تحكم تجريبية (مخفية بـ 5 نقرات على الكارت)</div>
+      <div class="sub">لوحة تحكم مخفية (5 نقرات على كارت الطبيب)</div>
       <div class="admin-row">
-        <button class="btn" id="nextBtn">+ تقدم الدور</button>
-        <button class="btn" id="resetBtn" style="background:#f5b942;">إعادة ضبط</button>
+        <button class="mini-btn" id="stepBtn">+ تقدم خطوة</button>
+        <button class="mini-btn" id="resetBtn" style="background:#f5b942;">إعادة ضبط</button>
       </div>
     </section>
 
-    <div class="demo-note">
-      واجهة عرض مستقلة (White-Label) • اضغط على كارت الطبيب 5 مرات لفتح لوحة التحكم
-    </div>
+    <div class="note">نموذج White-Label — اضغط على كارت الطبيب 5 مرات لفتح لوحة التحكم</div>
   </div>
 
   <script>
     const state = {
-      clinic: { current: 24, target: 31 },
-      sur: { prep: 4, op: 3, rec: 2 }
+      tab: "queue",
+      day: "السبت",
+      time: "05:30 م",
+      current: 24,
+      booked: 30,
+      prep: 4,
+      op: 3,
+      rec: 2,
+      taps: 0
     };
-    let mode = "clinic", taps = 0;
 
-    const etaText = document.getElementById("etaText");
-    const hintText = document.getElementById("hintText");
-    const currentNum = document.getElementById("currentNum");
-    const targetNum = document.getElementById("targetNum");
-    const progressBar = document.getElementById("progressBar");
-    const wavesCard = document.getElementById("wavesCard");
+    const queueStage = document.getElementById("queueStage");
     const queueCard = document.getElementById("queueCard");
+    const bookPanel = document.getElementById("bookPanel");
+    const surPanel = document.getElementById("surPanel");
     const adminPanel = document.getElementById("adminPanel");
-    const prepVal = document.getElementById("prepVal");
-    const opVal = document.getElementById("opVal");
-    const recVal = document.getElementById("recVal");
+    const ticketBox = document.getElementById("ticketBox");
 
     function render() {
-      const isSur = mode === "sur";
-      wavesCard.classList.toggle("show", isSur);
-      queueCard.style.display = isSur ? "none" : "block";
+      queueStage.style.display = state.tab === "queue" ? "block" : "none";
+      bookPanel.classList.toggle("show", state.tab === "book");
+      surPanel.classList.toggle("show", state.tab === "sur");
 
-      if (!isSur) {
-        const { current, target } = state.clinic;
-        const diff = Math.max(0, target - current);
-        currentNum.textContent = current;
-        targetNum.textContent = target;
-        if (diff === 0) {
-          etaText.textContent = "دورك الآن — توجّه للعيادة";
-          hintText.textContent = "جاهز للكشف الفوري";
-          progressBar.style.width = "100%";
-        } else {
-          etaText.textContent = `انزل بعد ${diff * 6} دقيقة`;
-          hintText.textContent = `متبقي ${diff} حالات تقريباً قبل دورك`;
-          progressBar.style.width = `${Math.max(15, 100 - diff * 12)}%`;
-        }
-      } else {
-        prepVal.textContent = `حالة #${String(state.sur.prep).padStart(2, "0")}`;
-        opVal.textContent = `حالة #${String(state.sur.op).padStart(2, "0")}`;
-        recVal.textContent = `حالة #${String(state.sur.rec).padStart(2, "0")}`;
-      }
+      const diff = Math.max(0, state.booked - state.current);
+      document.getElementById("curNum").textContent = state.current;
+      document.getElementById("myNum").textContent = state.booked;
+      document.getElementById("etaText").textContent =
+        diff === 0 ? "دورك الآن — توجّه للعيادة" : `انزل بعد ${diff * 6} دقيقة`;
+      document.getElementById("hintText").textContent =
+        diff === 0 ? "تأكيد جاهزية الدخول" : `حرّك الكارت بإصبعك لتجربة العمق • متبقي ${diff} حالات`;
+      document.getElementById("bar").style.width = `${Math.max(12, 100 - diff * 12)}%`;
+
+      document.getElementById("prepTxt").textContent = `حالة #${String(state.prep).padStart(2, "0")}`;
+      document.getElementById("opTxt").textContent = `حالة #${String(state.op).padStart(2, "0")}`;
+      document.getElementById("recTxt").textContent = `حالة #${String(state.rec).padStart(2, "0")}`;
     }
 
     document.querySelectorAll(".tab").forEach(btn => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
-        mode = btn.dataset.mode;
+        state.tab = btn.dataset.tab;
         render();
       });
     });
 
+    document.querySelectorAll("#daysBox .chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll("#daysBox .chip").forEach(c => c.classList.remove("active"));
+        chip.classList.add("active");
+        state.day = chip.dataset.day;
+      });
+    });
+
+    document.querySelectorAll("#slotsBox .slot").forEach(slot => {
+      slot.addEventListener("click", () => {
+        document.querySelectorAll("#slotsBox .slot").forEach(s => s.classList.remove("active"));
+        slot.classList.add("active");
+        state.time = slot.dataset.time;
+      });
+    });
+
+    document.getElementById("confirmBooking").addEventListener("click", () => {
+      const name = document.getElementById("patientName").value.trim() || "مريض تجريبي";
+      state.booked = state.current + 6;
+      ticketBox.innerHTML = `تم تسجيل الحجز المبدئي لـ <strong>${name}</strong><br>اليوم: ${state.day} • الساعة: ${state.time} • رقم الدور: <strong>#${state.booked}</strong>`;
+      ticketBox.classList.add("show");
+      render();
+    });
+
+    function tilt(clientX, clientY) {
+      const r = queueCard.getBoundingClientRect();
+      const x = (clientX - r.left) / r.width - 0.5;
+      const y = (clientY - r.top) / r.height - 0.5;
+      queueCard.style.transform = `rotateY(${x * 16}deg) rotateX(${-y * 16}deg)`;
+    }
+    queueCard.addEventListener("pointermove", e => tilt(e.clientX, e.clientY));
+    queueCard.addEventListener("pointerleave", () => {
+      queueCard.style.transform = "rotateY(0deg) rotateX(0deg)";
+    });
+
     document.getElementById("doctorCard").addEventListener("click", () => {
-      taps += 1;
-      if (taps >= 5) {
+      state.taps += 1;
+      if (state.taps >= 5) {
         adminPanel.classList.toggle("show");
-        taps = 0;
+        state.taps = 0;
       }
     });
 
-    document.getElementById("nextBtn").addEventListener("click", () => {
-      if (mode === "clinic") {
-        state.clinic.current += 1;
+    document.getElementById("stepBtn").addEventListener("click", () => {
+      if (state.tab === "sur") {
+        state.rec = state.op;
+        state.op = state.prep;
+        state.prep += 1;
       } else {
-        state.sur.rec = state.sur.op;
-        state.sur.op = state.sur.prep;
-        state.sur.prep += 1;
+        state.current += 1;
       }
       render();
     });
 
     document.getElementById("resetBtn").addEventListener("click", () => {
-      state.clinic.current = 24;
-      state.clinic.target = 31;
-      state.sur = { prep: 4, op: 3, rec: 2 };
+      state.current = 24; state.booked = 30;
+      state.prep = 4; state.op = 3; state.rec = 2;
+      ticketBox.classList.remove("show");
       render();
     });
 
